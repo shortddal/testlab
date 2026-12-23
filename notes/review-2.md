@@ -16,3 +16,25 @@
 |---|---|---|---|
 | 필수 수정 | — | 없음 | — |
 | 참고 | `templates/partials/header_extra.html:11` | 이 파일은 매핑에서 「공용」이라 모든 화면에 영향을 준다. 이번 리뷰는 문제 2 검사만 돌렸으므로 다른 문제의 테스트 통과는 확인하지 못했다. | 마무리 전에 CLAUDE.md 「선별 실행」대로 `check.py all`을 돌린다. |
+
+## 두 번째 리뷰 (code-review 절차 · `baseline-2...fixed-2`, 커밋 9b6a36b)
+
+### Standards
+
+| 구분(필수 수정 · 참고) | 파일:줄 | 문제 | 고칠 방법 |
+|---|---|---|---|
+| 필수 수정 | `notes/FEATURE_MAP.md` 「문제 2 회원가」 절의 F-PRICING-003 · F-PRICING-005 행 | CLAUDE.md 「매핑 유지」("바꾼 파일은 매핑에 고쳐 적는다")를 어긴다. `catalog/shop_views.py`의 장바구니(64행)와 주문(86행)이 이제 `member_price`를 부르는데 두 행의 「코드」 칸에 `catalog/templatetags/member.py`가 없다. `member_price`의 끝자리 처리를 바꾸면 선별 실행이 `test_c1_…`(C1)과 `test_p3_…`(P3)를 고르지 않는다. 두 테스트는 골드 금액을 확인한다. | 두 행에 `catalog/templatetags/member.py:member_price`를 더한다. F-PRICING-001 행도 골드 대조값과 상세 화면이 이 함수를 지나므로 함께 적는다. |
+| 참고 | `notes/FEATURE_MAP.md` 「공용 코드」 절, F-PRICING-009 행 | 머리글(`header_extra.html:11`)이 `member.py`를 load해서 골드 등급이면 모든 화면이 `discount_rate`를 실행하는데, 「공용」 표시가 없고 F-PRICING-009(C2, 화면 열림) 행에도 없다. 끝에 돌리는 `check.py all`에서는 잡힌다. | `member.py`를 「공용 코드」에 올린다. 위 필수 수정도 선별 실행 면에서는 함께 해결된다. |
+| 참고 | `catalog/shop_views.py:63-66`, `:85-88` | Duplicated Code(판단 사항). `if tier == "gold": member_price(...) else: product.price`가 장바구니와 주문에 똑같이 있다. 분기를 없애면 일반 4,355원이 4,350원이 되어 P1이 깨지므로 남긴 것 자체는 맞다. | 원하면 `unit_price(price, tier)` 같은 함수 하나로 모은다. |
+
+### Spec
+
+지적 없음.
+
+- P1~P3: 상세(`shop_views.py:17`) · 장바구니(`:64`) · 주문(`:86`) · 목록(`product_list.html:22`)이 같은 `member_price`를 쓴다. 일반 등급은 장바구니와 주문에서 정가를 쓰고, 상세와 목록은 회원가를 보이지 않는다.
+- P4와 완료 조건 「설정 한 곳」: 배너가 `discount_rate`를 거쳐 설정을 읽는다. 설정 참조는 `member.py:17` 한 곳이다.
+- 제약 1~4: `bakery/settings.py`는 바뀌지 않았고(값 10), 금액 형식과 화면 구성도 그대로다. 뷰와 템플릿에 할인율 숫자가 없다.
+- 요청에 없는 동작 추가는 없다. 테스트 · 검증 기준 · 검증 도구는 diff에 없다.
+- 이 리뷰는 테스트와 `check.py`를 돌리지 않았다(git 조회와 코드 읽기).
+
+**결론:** Standards 3건(필수 1 · 참고 2), 가장 큰 것은 매핑의 F-PRICING-003 · 005 행에 `member.py`가 빠진 것. Spec 0건.
