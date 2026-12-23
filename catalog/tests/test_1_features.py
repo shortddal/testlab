@@ -27,7 +27,8 @@ class ListTestCase(TestCase):
 
 
 class ShownProductsTest(ListTestCase):
-    # 판매 중인 상품만 목록에 보인다
+    # 기능: 판매 중인 상품만 목록에 보인다 (R1) · F-CATALOG-001 · T-CATALOG-001-FUNC-001
+    # 경우: 판매 중 3개 + 판매 중지 1개 → 판매 중인 3개만 보임
     def test_r1_only_active_products_are_listed(self):
         for name in ["가 상품", "나 상품", "다 상품"]:
             make_product(name, self.cake)
@@ -35,7 +36,8 @@ class ShownProductsTest(ListTestCase):
 
         self.assertEqual(names(self.rows()), ["가 상품", "나 상품", "다 상품"])
 
-    # 종류 순서대로, 같은 종류 안에서는 상품명 가나다순으로 나열한다
+    # 기능: 종류 순서대로, 같은 종류 안에서는 상품명 가나다순으로 나열한다 (R2) · F-CATALOG-002 · T-CATALOG-002-FUNC-001
+    # 경우: 식빵(2) 「우유 식빵」, 케이크(1) 「호두 롤」·「녹차 롤」 → 녹차 롤, 호두 롤, 우유 식빵 순
     def test_r2_category_order_then_name_order(self):
         bread = make_category("식빵", "bread", display_order=2)
         make_product("우유 식빵", bread)
@@ -46,7 +48,8 @@ class ShownProductsTest(ListTestCase):
 
 
 class IngredientTest(ListTestCase):
-    # 주요 재료는 가나다순 3개까지 보이고, 더 있으면 「외 N개」로 줄인다
+    # 기능: 주요 재료는 가나다순 3개까지 보이고, 더 있으면 「외 N개」로 줄인다 (R3) · F-CATALOG-003 · T-CATALOG-003-FUNC-001
+    # 경우: 재료 5개 → 「달걀, 밀가루, 버터 외 2개」; 4개 → 「달걀, 밀가루, 버터 외 1개」; 3개 → 「밀가루, 버터, 호두」; 0개 → 빈칸
     def test_r3_ingredients_sorted_and_shortened_after_three(self):
         make_product("재료 다섯", self.cake, ingredients=["호두", "버터", "밀가루", "설탕", "달걀"])
         make_product("재료 넷", self.cake, ingredients=["호두", "버터", "밀가루", "달걀"])
@@ -61,7 +64,8 @@ class IngredientTest(ListTestCase):
 
 
 class StockTest(ListTestCase):
-    # 재고는 영업 중인 매장만 더하고, 0이면 「품절」로 보인다
+    # 기능: 재고는 영업 중인 매장만 더하고, 0이면 「품절」로 보인다 (R4) · F-CATALOG-004 · T-CATALOG-004-FUNC-001
+    # 경우: 영업 매장 재고 0개 → 「품절」; 1개 → 「1개」; 재고 행 없음 → 「품절」
     def test_r4_zero_is_sold_out_and_one_is_counted(self):
         store = make_store("본점")
         make_product("재고 0", self.cake, stocks=[(store, 0)])
@@ -73,7 +77,8 @@ class StockTest(ListTestCase):
         self.assertEqual(rows["재고 1"]["stock"], "1개")
         self.assertEqual(rows["재고 행 없음"]["stock"], "품절")
 
-    # 재고는 영업 중인 매장만 더하고, 0이면 「품절」로 보인다
+    # 기능: 재고는 영업 중인 매장만 더하고, 0이면 「품절」로 보인다 (R4) · F-CATALOG-004 · T-CATALOG-004-FUNC-002
+    # 경우: 영업 3·4 + 휴업 10 → 「7개」; 영업 0 + 휴업 5 → 「품절」
     def test_r4_only_open_stores_are_added(self):
         main, gangnam = make_store("본점"), make_store("강남점")
         closed = make_store("수원점", is_open=False)
@@ -87,7 +92,8 @@ class StockTest(ListTestCase):
 
 
 class RatingTest(ListTestCase):
-    # 별점은 숨김 리뷰를 뺀 평균과 리뷰 수로 보이고, 없으면 「리뷰 없음」이다
+    # 기능: 별점은 숨김 리뷰를 뺀 평균과 리뷰 수로 보이고, 없으면 「리뷰 없음」이다 (R5) · F-CATALOG-005 · T-CATALOG-005-FUNC-001
+    # 경우: 4·4·5·4 + 숨김 1 → 「4.3 (4)」; 4점 19개 + 5점 6개 → 「4.2 (25)」; 5점 1개 → 「5.0 (1)」; 숨김만 → 「리뷰 없음」; 0개 → 「리뷰 없음」
     def test_r5_average_rounds_half_up_without_hidden_reviews(self):
         main, gangnam = make_store("본점"), make_store("강남점")
         make_product("평균 4.25", self.cake, stocks=[(main, 1), (gangnam, 1)], reviews=[4, 4, 5, 4, (1, True)])
@@ -105,7 +111,8 @@ class RatingTest(ListTestCase):
 
 
 class LinkTest(ListTestCase):
-    # 상품명을 누르면 그 상품의 상세 화면으로 간다
+    # 기능: 상품명을 누르면 그 상품의 상세 화면으로 간다 (R6) · F-CATALOG-006 · T-CATALOG-006-FUNC-001
+    # 경우: slug cake-001·cake-002 → 링크 /products/cake-001/·/products/cake-002/, 링크를 열면 그 상품의 상세
     def test_r6_name_links_to_own_detail_page(self):
         make_product("가 상품", self.cake, slug="cake-001")
         make_product("나 상품", self.cake, slug="cake-002")
@@ -117,7 +124,8 @@ class LinkTest(ListTestCase):
 
 
 class FreshValueTest(ListTestCase):
-    # 재고 · 리뷰를 바꾸면 다음 요청에 바로 보인다
+    # 기능: 재고 · 리뷰를 바꾸면 다음 요청에 바로 보인다 (R7) · F-CATALOG-007 · T-CATALOG-007-FUNC-001
+    # 경우: 영업 3+4·리뷰 5 → 「7개」「5.0 (1)」; 본점 8·리뷰 4 추가 → 「12개」「4.5 (2)」; 새 리뷰 숨김·본점 휴업 → 「4개」「5.0 (1)」; 강남점 재고 0 → 「품절」
     def test_r7_stock_and_review_changes_show_on_next_request(self):
         main, gangnam = make_store("본점"), make_store("강남점")
         product = make_product("바뀌는 상품", self.cake, stocks=[(main, 3), (gangnam, 4)], reviews=[5])
@@ -141,7 +149,8 @@ class FreshValueTest(ListTestCase):
 
 
 class FilterTest(ListTestCase):
-    # 종류를 고르면 그 종류만 보이고, 종류 칸에 판매 중 상품 수가 보인다
+    # 기능: 종류를 고르면 그 종류만 보이고, 종류 칸에 판매 중 상품 수가 보인다 (C1) · F-CATALOG-008 · T-CATALOG-008-FUNC-001
+    # 경우: 케이크 판매 2 + 중지 1·식빵 1·쿠키 0 → 고른 종류만, 「케이크 (2)」「식빵 (1)」「쿠키 (0)」; 쿠키 선택 → 「판매 중인 상품이 없습니다.」; 없는 slug → 404
     def test_c1_category_filter_and_counts(self):
         bread = make_category("식빵", "bread", display_order=2)
         make_category("쿠키", "cookie", display_order=3)
@@ -165,7 +174,8 @@ class CountTest(ListTestCase):
     def assert_count(self, count):
         self.assertIn(f'<span class="muted" id="row-count">{count}개</span>', self.page())
 
-    # 목록 위의 상품 수가 보이는 줄 수와 같게 「N개」로 보인다
+    # 기능: 목록 위의 상품 수가 보이는 줄 수와 같게 「N개」로 보인다 (C2) · F-CATALOG-009 · T-CATALOG-009-FUNC-001
+    # 경우: 판매 중지 1개에 판매 중 0·1·2개 → 「0개」「1개」「2개」
     def test_c2_row_count_matches_listed_products(self):
         make_product("중지 상품", self.cake, is_active=False)
         self.assert_count(0)
@@ -176,7 +186,8 @@ class CountTest(ListTestCase):
 
 
 class MemberPriceTest(ListTestCase):
-    # 골드 회원에게만 회원가 칸이 보이고, 10원 미만을 버린 값이다
+    # 기능: 골드 회원에게만 회원가 칸이 보이고, 10원 미만을 버린 값이다 (C3) · F-PRICING-008 · T-PRICING-008-FUNC-001
+    # 경우: 정가 4,350원, 일반 → 회원가 칸 없음; 골드 → 「3,910원」
     def test_c3_gold_member_price_column(self):
         make_product("호두 파운드", self.cake, price=4350)
         self.assertNotIn("member_price", self.row("호두 파운드"))
@@ -188,7 +199,8 @@ class MemberPriceTest(ListTestCase):
 
 
 class DetailRatingTest(ListTestCase):
-    # 상품 상세의 리뷰 제목 옆 별점이 목록과 같은 규칙으로 보인다
+    # 기능: 상품 상세의 리뷰 제목 옆 별점이 목록과 같은 규칙으로 보인다 (C4) · F-CATALOG-010 · T-CATALOG-010-FUNC-001
+    # 경우: 4·4·5·4 + 숨김 1 → 「4.3 (4)」; 숨김만 → 「리뷰 없음」
     def test_c4_detail_page_rating(self):
         make_product("평균 4.25", self.cake, slug="rated", reviews=[4, 4, 5, 4, (1, True)])
         make_product("숨김만", self.cake, slug="hidden-only", reviews=[(1, True)])
